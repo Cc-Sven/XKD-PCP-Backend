@@ -15,4 +15,8 @@ assert_true($status === 200, 'health 返回 200');
 $data = json_decode($body, true);
 assert_true(($data['status'] ?? '') === 'ok', 'health 返回 status=ok');
 assert_true(($data['service'] ?? '') === 'xkd-pcp-backend', 'health 返回 service=xkd-pcp-backend');
+
+// 认证五端点
+require __DIR__ . '/test_auth.php';
+
 echo "全部测试通过\n";

@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS refresh_tokens (
-  token VARCHAR(255) PRIMARY KEY,
+  token VARCHAR(512) PRIMARY KEY,
   user_id CHAR(36) NOT NULL,
   expires_at DATETIME NOT NULL,
   KEY idx_user (user_id),

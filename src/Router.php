@@ -9,13 +9,21 @@ final class Router {
         self::$routes[strtoupper($method)][$pattern] = $handler;
     }
 
-    /** 分发请求：返回 [status, headers, body] */
+    /** 分发请求：返回 [status, headers, body]；业务异常统一转 JSON 错误码 */
     public static function dispatch(string $method, string $path, array $server, array $post): array {
         $method = strtoupper($method);
         foreach (self::$routes[$method] ?? [] as $pattern => $handler) {
             $params = self::match($pattern, $path);
-            if ($params !== null) {
+            if ($params === null) {
+                continue;
+            }
+            try {
                 return $handler($params, $post, $server);
+            } catch (ApiException $e) {
+                return self::json($e->status, ['error' => $e->getMessage()]);
+            } catch (\Throwable $e) {
+                error_log('[xkd-pcp-backend] ' . $e->getMessage());
+                return self::json(500, ['error' => 'INTERNAL']);
             }
         }
         return self::json(404, ['error' => 'NOT_FOUND']);
