@@ -1,6 +1,7 @@
 <?php
 namespace XkdPcp;
 
+use XkdPcp\Controller\AppController;
 use XkdPcp\Controller\AuthController;
 
 /** 路由注册中心：所有 API 路由在此集中登记，便于维护与对照文档 */
@@ -15,6 +16,16 @@ final class Routes {
         Router::register('POST', '/api/auth/login', fn($p, $post) => AuthController::login($post));
         Router::register('POST', '/api/auth/refresh', fn($p, $post) => AuthController::refresh($post));
         Router::register('POST', '/api/auth/logout', fn($p, $post) => AuthController::logout($post));
+
+        // 应用接口（Task 4）
+        Router::register('GET', '/api/bootstrap', fn($p, $post, $server) => AppController::bootstrap($post, $server));
+        Router::register('GET', '/api/tasks', fn($p, $post, $server) => AppController::listTasks($post, $server));
+        Router::register('POST', '/api/tasks', fn($p, $post, $server) => AppController::createTask($post, $server));
+        Router::register('PATCH', '/api/tasks/:id', fn($p, $post, $server) => AppController::updateTask($p, $post, $server));
+        Router::register('DELETE', '/api/tasks/:id', fn($p, $post, $server) => AppController::deleteTask($p, $server));
+        Router::register('PUT', '/api/modules/:name', fn($p, $post, $server) => AppController::setModule($p, $post, $server));
+        Router::register('GET', '/api/settings', fn($p, $post, $server) => AppController::getSettings($post, $server));
+        Router::register('PATCH', '/api/settings', fn($p, $post, $server) => AppController::updateSettings($post, $server));
     }
 
     private static function health(): array {

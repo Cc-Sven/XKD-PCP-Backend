@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS refresh_tokens (
   token VARCHAR(512) PRIMARY KEY,
   user_id CHAR(36) NOT NULL,
   expires_at DATETIME NOT NULL,
-  KEY idx_user (user_id),
+  PRIMARY KEY (user_id, id),
   CONSTRAINT fk_rt_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS user_modules (
 
 -- 文件元数据（权威存储；物理文件在 storage/uploads/{userId}/{id}{ext}）
 CREATE TABLE IF NOT EXISTS files_meta (
-  id VARCHAR(64) PRIMARY KEY,
+  id VARCHAR(64) NOT NULL,
   user_id CHAR(36) NOT NULL,
   title VARCHAR(255) NOT NULL,
   category VARCHAR(64) NOT NULL DEFAULT '',
@@ -49,6 +49,6 @@ CREATE TABLE IF NOT EXISTS files_meta (
   mime_type VARCHAR(128) NOT NULL DEFAULT '',
   path VARCHAR(255) NOT NULL DEFAULT '',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  KEY idx_user (user_id),
+  PRIMARY KEY (user_id, id),
   CONSTRAINT fk_fm_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

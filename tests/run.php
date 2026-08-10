@@ -19,4 +19,7 @@ assert_true(($data['service'] ?? '') === 'xkd-pcp-backend', 'health 返回 servi
 // 认证五端点
 require __DIR__ . '/test_auth.php';
 
+// 应用接口（bootstrap / tasks / modules / settings）
+require __DIR__ . '/test_modules.php';
+
 echo "全部测试通过\n";

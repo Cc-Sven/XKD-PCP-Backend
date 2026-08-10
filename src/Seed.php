@@ -27,16 +27,13 @@ final class Seed {
             $modules = self::buildSeedModules();
             $stmt = $pdo->prepare('INSERT INTO user_modules (user_id, module_name, data) VALUES (?, ?, ?)');
             foreach ($modules as $name => $data) {
-                $stmt->execute([self::DEMO_USER_ID, $name, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
+                $stmt->execute([self::DEMO_USER_ID, $name, Store::jsonEncode($data)]);
             }
 
             // 文件模块权威存储在 files_meta（seed 含 1 条演示文件）
-            $stmt = $pdo->prepare('INSERT INTO files_meta (id, user_id, title, category, size, author, updated_at, tags, path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
-            $stmt->execute([
-                'f1', self::DEMO_USER_ID,
-                'XKD 三端互联设计规范.pdf', '设计文档', '2.4 MB', 'David', '2026-08-06 18:00',
-                json_encode(['规范'], JSON_UNESCAPED_UNICODE), '',
-            ]);
+            foreach (self::seedFiles() as $rec) {
+                Store::createFile(self::DEMO_USER_ID, $rec);
+            }
 
             $pdo->commit();
             echo "种子数据写入完成（演示用户 " . self::DEMO_EMAIL . " / " . self::DEMO_PASSWORD . "）\n";
@@ -44,6 +41,20 @@ final class Seed {
             $pdo->rollBack();
             throw $e;
         }
+    }
+
+    /** 种子文件元数据（files 模块权威存储于 files_meta） */
+    public static function seedFiles(): array {
+        return [[
+            'id' => 'f1',
+            'title' => 'XKD 三端互联设计规范.pdf',
+            'category' => '设计文档',
+            'size' => '2.4 MB',
+            'author' => 'David',
+            'updatedAt' => '2026-08-06 18:00',
+            'tags' => ['规范'],
+            'path' => '',
+        ]];
     }
 
     /** 构建 6 个 JSON 模块（files 由 files_meta 提供，见 schema.sql 注释） */

@@ -51,6 +51,10 @@ final class Store {
         foreach (Seed::buildSeedModules() as $name => $data) {
             $stmt->execute([$id, $name, self::jsonEncode($data)]);
         }
+        // 新用户自带种子文件元数据（与 Node 版一致）
+        foreach (Seed::seedFiles() as $rec) {
+            self::createFile($id, $rec);
+        }
         return ['id' => $id, 'email' => $email, 'password_hash' => $passwordHash];
     }
 
@@ -182,6 +186,13 @@ final class Store {
         return array_map(fn($row) => self::fileToApi($row), $stmt->fetchAll());
     }
 
+    /** 原始文件记录（含 path 列，供上传/下载与 files 模块整体替换使用） */
+    public static function listFilesRaw(string $userId): array {
+        $stmt = Db::pdo()->prepare('SELECT * FROM files_meta WHERE user_id = ? ORDER BY created_at DESC');
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
     public static function findFile(string $fileId, string $userId): ?array {
         $stmt = Db::pdo()->prepare('SELECT * FROM files_meta WHERE id = ? AND user_id = ?');
         $stmt->execute([$fileId, $userId]);
@@ -244,5 +255,36 @@ final class Store {
         $stmt = Db::pdo()->prepare('DELETE FROM files_meta WHERE id = ? AND user_id = ?');
         $stmt->execute([$fileId, $userId]);
         return $stmt->rowCount() > 0;
+    }
+
+    /** PUT /modules/files：用传入数组整体替换 files_meta（保留已有上传记录的物理路径） */
+    public static function replaceFilesFromModule(string $userId, array $records): void {
+        $pdo = Db::pdo();
+        $existingPaths = [];
+        foreach (self::listFilesRaw($userId) as $row) {
+            $existingPaths[$row['id']] = $row['path'];
+        }
+        $pdo->prepare('DELETE FROM files_meta WHERE user_id = ?')->execute([$userId]);
+        $stmt = $pdo->prepare(
+            'INSERT INTO files_meta (id, user_id, title, category, size, author, updated_at, tags, mime_type, path)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        );
+        foreach ($records as $rec) {
+            if (!is_array($rec) || !isset($rec['id'])) {
+                continue;
+            }
+            $id = (string) $rec['id'];
+            $stmt->execute([
+                $id, $userId,
+                (string) ($rec['title'] ?? '未命名文件'),
+                (string) ($rec['category'] ?? ''),
+                (string) ($rec['size'] ?? ''),
+                (string) ($rec['author'] ?? ''),
+                (string) ($rec['updatedAt'] ?? date('Y-m-d H:i')),
+                self::jsonEncode($rec['tags'] ?? []),
+                (string) ($rec['mimeType'] ?? ''),
+                $existingPaths[$id] ?? (string) ($rec['path'] ?? ''),
+            ]);
+        }
     }
 }
