@@ -22,4 +22,7 @@ require __DIR__ . '/test_auth.php';
 // 应用接口（bootstrap / tasks / modules / settings）
 require __DIR__ . '/test_modules.php';
 
+// 文件接口（CRUD / 上传 / 下载）
+require __DIR__ . '/test_files.php';
+
 echo "全部测试通过\n";

@@ -3,6 +3,7 @@ namespace XkdPcp;
 
 use XkdPcp\Controller\AppController;
 use XkdPcp\Controller\AuthController;
+use XkdPcp\Controller\FileController;
 
 /** 路由注册中心：所有 API 路由在此集中登记，便于维护与对照文档 */
 final class Routes {
@@ -26,6 +27,14 @@ final class Routes {
         Router::register('PUT', '/api/modules/:name', fn($p, $post, $server) => AppController::setModule($p, $post, $server));
         Router::register('GET', '/api/settings', fn($p, $post, $server) => AppController::getSettings($post, $server));
         Router::register('PATCH', '/api/settings', fn($p, $post, $server) => AppController::updateSettings($post, $server));
+
+        // 文件接口（Task 5）
+        Router::register('GET', '/api/files', fn($p, $post, $server) => FileController::list($post, $server));
+        Router::register('POST', '/api/files', fn($p, $post, $server) => FileController::create($post, $server));
+        Router::register('POST', '/api/files/upload', fn($p, $post, $server, $files) => FileController::upload($post, $server, $files));
+        Router::register('PATCH', '/api/files/:id', fn($p, $post, $server) => FileController::update($p, $post, $server));
+        Router::register('DELETE', '/api/files/:id', fn($p, $post, $server) => FileController::delete($p, $server));
+        Router::register('GET', '/api/files/:id/download', fn($p, $post, $server) => FileController::download($p, $server));
     }
 
     private static function health(): array {

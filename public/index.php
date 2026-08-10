@@ -37,7 +37,7 @@ if (PHP_SAPI !== 'cli') {
         }
     }
     try {
-        [$status, $headers, $body] = \XkdPcp\Router::dispatch($method, $path, $_SERVER, $post);
+        [$status, $headers, $body] = \XkdPcp\Router::dispatch($method, $path, $_SERVER, $post, $_FILES);
     } catch (\Throwable $e) {
         // 避免裸异常泄漏；CLI 测试不受影响
         [$status, $headers, $body] = [500, ['Content-Type' => 'application/json'], json_encode(['error' => 'INTERNAL'], JSON_UNESCAPED_UNICODE)];

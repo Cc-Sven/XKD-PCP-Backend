@@ -10,7 +10,7 @@ final class Router {
     }
 
     /** 分发请求：返回 [status, headers, body]；业务异常统一转 JSON 错误码 */
-    public static function dispatch(string $method, string $path, array $server, array $post): array {
+    public static function dispatch(string $method, string $path, array $server, array $post, array $files = []): array {
         $method = strtoupper($method);
         foreach (self::$routes[$method] ?? [] as $pattern => $handler) {
             $params = self::match($pattern, $path);
@@ -18,7 +18,7 @@ final class Router {
                 continue;
             }
             try {
-                return $handler($params, $post, $server);
+                return $handler($params, $post, $server, $files);
             } catch (ApiException $e) {
                 return self::json($e->status, ['error' => $e->getMessage()]);
             } catch (\Throwable $e) {

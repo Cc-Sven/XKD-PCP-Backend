@@ -167,23 +167,30 @@ final class Store {
 
     // ---------- files（权威存储于 files_meta 表，便于 phpMyAdmin 可视化与批处理） ----------
 
-    /** API 视图：不含 path 字段（与 Node 版 stripPath 一致） */
-    private static function fileToApi(array $row): array {
-        return [
+    /** API 视图：不含 path 字段（与 Node 版 stripPath 一致）；兼容 DB 行与控制器返回值 */
+    public static function stripPath(array $row): array {
+        $tagsRaw = $row['tags'] ?? null;
+        $tags = is_array($tagsRaw) ? $tagsRaw : (is_string($tagsRaw) && $tagsRaw !== '' ? (json_decode($tagsRaw, true) ?: []) : []);
+        $api = [
             'id' => $row['id'],
             'title' => $row['title'],
             'category' => $row['category'],
             'size' => $row['size'],
             'author' => $row['author'],
-            'updatedAt' => $row['updated_at'],
-            'tags' => $row['tags'] ? json_decode($row['tags'], true) : [],
+            'updatedAt' => $row['updated_at'] ?? $row['updatedAt'] ?? '',
+            'tags' => $tags,
         ];
+        $mime = $row['mime_type'] ?? $row['mimeType'] ?? '';
+        if ($mime !== '') {
+            $api['mimeType'] = $mime;
+        }
+        return $api;
     }
 
     public static function listFilesApi(string $userId): array {
         $stmt = Db::pdo()->prepare('SELECT * FROM files_meta WHERE user_id = ? ORDER BY created_at DESC');
         $stmt->execute([$userId]);
-        return array_map(fn($row) => self::fileToApi($row), $stmt->fetchAll());
+        return array_map(fn($row) => self::stripPath($row), $stmt->fetchAll());
     }
 
     /** 原始文件记录（含 path 列，供上传/下载与 files 模块整体替换使用） */
